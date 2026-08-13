@@ -2,6 +2,6 @@
 {% block content %}
 <p>{{user.username}}</p>
 {%for post in posts %}
-<a href="{%url 'home:post' post.id post.slug %}" > {{post.body|truncatewords:5}}</a>
+<a href="{{ post.get_absolute_url }}" > {{post.body|truncatewords:5}}</a>
 {%endfor%}
  {% endblock %}
