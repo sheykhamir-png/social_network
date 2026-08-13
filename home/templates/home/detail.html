@@ -1,5 +1,8 @@
 {% extends 'base.html' %}
 {% block content %}
+{% if request.user.id == post.user.id %}
+<a href="{%url 'home:delete' post.id %}" > Delete</a>
+{% endif %}
 <p>{{post.body}}</p>
 <p>{{post.user.username}}</p>
 <p>{{post.user.email}}</p>
