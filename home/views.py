@@ -1,7 +1,11 @@
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.messages.api import success
 from django.shortcuts import render, redirect
+from django.utils.text import slugify
 from django.views import View
+from .forms import UpdateForm
+
+from .forms import UpdateForm
 from . models import Post
 from django.contrib import messages
 # Create your views here.
@@ -25,3 +29,37 @@ class PostDelete(LoginRequiredMixin,View):
         else:
             messages.error(request,"do not have permission to delete the post",'error')
         return redirect('home:home')
+
+class PostUpdate(LoginRequiredMixin,View):
+    form_class=UpdateForm
+    def setup(self, request, *args, **kwargs):
+        self.post_instance =Post.objects.get(id=kwargs['post_id'])
+        post=self.post
+        return super().setup(request,*args,**kwargs)
+
+    def dispatch(self, request, *args, **kwargs):
+        post=self.post_instance
+        if request.user.id != post.user.id:
+             messages.error(request,'can not update post','error')
+             return redirect('home:home')
+        return super().dispatch(request,*args,**kwargs)
+
+    def get(self,request,*args,**kwargs):
+       post = self.post_instance
+       form=self.form_class(instance=post)
+       return render(request,"home/update.html",{'form':form})
+
+    def post(self,request,*args,**kwargs):
+        post=self.post_instance
+        form=self.form_class(request.POST,instance=post)
+        if form.is_valid():
+            new_post=form.save(commit=False)
+            cd=form.cleaned_data
+            new_post.slug=slugify(cd['body'][:30])
+            new_post.save()
+            messages.success(request,'post updated successfully','success')
+        return redirect('home:home')
+
+
+
+
