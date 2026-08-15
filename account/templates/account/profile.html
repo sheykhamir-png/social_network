@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% block content %}
 <p>{{user.username}}</p>
+{% if request.user.id == user.id %}
+<a href="{%url 'home:create' %}">create post</a><br><br>
+{% endif %}
 {%for post in posts %}
 
 <a href="{{ post.get_absolute_url }}" > {{post.body|truncatewords:5}}</a>
