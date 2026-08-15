@@ -6,7 +6,7 @@
 {% endif %}
 {%for post in posts %}
 
-<a href="{{ post.get_absolute_url }}" > {{post.body|truncatewords:5}}</a>
+<a href="{{ post.get_absolute_url }}" > {{post.body|truncatewords:5}}</a><br>
 
 {%endfor%}
  {% endblock %}

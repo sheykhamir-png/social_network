@@ -2,7 +2,7 @@
 {% block content %}
 <div class="card">
      {% for post in posts %}
-         <a href="{{ post.get_absolute_url }}" class="card-body">{{ post.body|truncatewords:4 }}</a>
+         <a href="{{ post.get_absolute_url }}" class="card-body">{{ post.body|truncatewords:4 }}</a> <br>
      {% endfor %}
 </div>
 

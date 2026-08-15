@@ -8,8 +8,13 @@ class Post(models.Model):
     slug=models.SlugField()
     created=models.DateTimeField(auto_now_add=True)
     updated=models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ('-created',)
+
     def __str__(self):
         return f"{self.slug}_{self.updated}"
 
     def get_absolute_url(self):
         return reverse('home:post',args=[self.id, self.slug])
+
