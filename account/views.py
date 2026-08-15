@@ -9,7 +9,7 @@ from django.shortcuts import redirect
 from .forms import UserLoginForm
 from home.models import Post
 # Create your views here.
-
+from .models import Relation
 class RegisterView(View):
     form_class = UserRegistrationForm
     template_name='account/register.html'
@@ -64,3 +64,16 @@ class UserProfileView(LoginRequiredMixin,View):
         posts=user.posts.all()
         return render(request,'account/profile.html',{'user':user,'posts':posts})
 
+class UserFollowView(LoginRequiredMixin,View):
+    def get(self,request,user_id):
+        is_following=False
+        relation=Relation.objects.filter(from_user=request.user,to_user = user_id).exists()
+        if relation :
+            messages.error(request,'you already follow the user','danger')
+            return redirect('home:home')
+        Relation.objects.create(from_user=request.user,to_user=user_id)
+        messages.success(request, 'you now follow the user', 'success')
+        return redirect('account:user_profile' )
+class UserUnFollowView(LoginRequiredMixin,View):
+    def get(self):
+        pass
