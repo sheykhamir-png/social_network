@@ -1,6 +1,4 @@
 from django.contrib import admin
-
-from account.models import Relation
-
+from .models import Relation
 # Register your models here.
 admin.site.register(Relation)
