@@ -13,7 +13,7 @@ class Post(models.Model):
         ordering = ('-created',)
 
     def __str__(self):
-        return f"{self.slug}_{self.updated}"
+        return f"{self.slug}_{self.updated}_{self.id}"
 
     def get_absolute_url(self):
         return reverse('home:post',args=[self.id, self.slug])

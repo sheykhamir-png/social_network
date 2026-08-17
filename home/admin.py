@@ -4,7 +4,7 @@ from .models import Post
 from .models import Comment
 
 class PostAdmin(admin.ModelAdmin):
-    list_display=('user','slug','updated')
+    list_display=('user','slug','updated','id')
     search_fields = ('slug',)
     list_filter = ('updated',)
     prepopulated_fields = {'slug':('body',)}
@@ -12,7 +12,7 @@ class PostAdmin(admin.ModelAdmin):
 
 admin.site.register(Post,PostAdmin)
 class CommentAdmin(admin.ModelAdmin):
-   list_display = ('user', 'body','is_reply')
+   list_display = ('user', 'body','is_reply','id')
    search_fields = ('body',)
    list_filter = ('created',)
    raw_id_fields = ('user',)

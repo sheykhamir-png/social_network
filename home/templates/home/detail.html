@@ -4,7 +4,8 @@
 <a href="{%url 'home:delete' post.id %}" > Delete</a>
 <a href="{%url 'home:update' post.id %}" > Update</a>
 {% endif %}
-<p>{{post.body}}</p>
+<p>comments count: {{comments.count}}</p>
+<h2>{{post.body}} | {{post.user.email}} <a href="{%url 'account:user_profile' post.user.id %}">{{post.user.username}}</a></h2>
 {% if request.user.is_authenticated %}
 <form action="" method="post" novalidate>
     {% csrf_token %}
@@ -14,10 +15,24 @@
 {% else %}
 <p>you must log in to send comment on post</p>
 {% endif %}
-<p>{{comments.count}}</p>
+
 {% for comment in comments %}
-<p>{{comment.body}} | {{comment.user}} | {{comment.created}}</p>
+<hr>
+  <h4>{{comment.body}} | {{comment.user}} | {{comment.created}}</h4>
+      {% if request.user.is_authenticated %}
+        <form action="{% url 'home:add_reply' post.id comment.id %}" method="post" >
+         {% csrf_token %}
+         {{reply_form.as_p}}
+         <input type="submit" value="reply">
+        </form>
+      {% endif %}
+    <p> reply to comments:</p>
+   {% with replies=comment.rcomments.all %}
+         {% for reply in replies %}
+           <p>{{reply.user}} | {{reply.body}}</p>
+         {% endfor %}
+   {% endwith %}
 {% endfor %}
-<a href="{%url 'account:user_profile' post.user.id %}">{{post.user.username}}</a>
-<p>{{post.user.email}}</p>
+<hr>
+
 {% endblock %}
