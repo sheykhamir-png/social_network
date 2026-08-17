@@ -5,13 +5,15 @@
 <a href="{%url 'home:update' post.id %}" > Update</a>
 {% endif %}
 <p>{{post.body}}</p>
-
+{% if request.user.is_authenticated %}
 <form action="" method="post" novalidate>
     {% csrf_token %}
     {{form}}
     <input  type="submit"   value="add comment">
 </form>
-
+{% else %}
+<p>you must log in to send comment on post</p>
+{% endif %}
 <p>{{comments.count}}</p>
 {% for comment in comments %}
 <p>{{comment.body}} | {{comment.user}} | {{comment.created}}</p>
