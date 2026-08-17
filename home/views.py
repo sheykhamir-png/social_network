@@ -3,8 +3,9 @@ from django.contrib.messages.api import success
 from django.shortcuts import render, redirect
 from django.utils.text import slugify
 from django.views import View
-from .forms import UpdateCreateForm
-
+from .forms import UpdateCreateForm, CommentForm
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
 from . models import Post
 from django.contrib import messages
 # Create your views here.
@@ -15,9 +16,29 @@ class HomeView(View):
 
 
 class PostDetail(View):
+    form_class=CommentForm
+    def setup(self, request, *args, **kwargs):
+        self.post_instance=Post.objects.get(id=kwargs['post_id'],slug=kwargs['post_slug'])
+        return super().setup(request,args,kwargs)
     def get(self,request,post_id,post_slug):
-        post=Post.objects.get(id=post_id,slug=post_slug)
-        return render(request,'home/detail.html',{'post':post})
+        post=self.post_instance
+        comments=post.pcomments.filter(is_reply=False)
+        form=self.form_class()
+        return render(request,'home/detail.html',{'post':post,'comments':comments,'form':form})
+    @method_decorator(login_required)
+    def post(self,request,post_id,post_slug):
+        form=self.form_class(request.POST)
+        if form.is_valid:
+            new_comment=form.save(commit=False)
+            cd=form.cleaned_data
+            new_comment.user=request.user
+            new_comment.slug=slugify(cd['body'][:30])
+            new_comment.post=self.post_instance
+            new_comment.save()
+            messages.success(request,'comment sent successfully','success')
+            return redirect('home:post', self.post_instance.id, self.post_instance.slug)
+
+
 
 class PostDelete(LoginRequiredMixin,View):
     def get(self,request,post_id):

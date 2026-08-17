@@ -5,6 +5,17 @@
 <a href="{%url 'home:update' post.id %}" > Update</a>
 {% endif %}
 <p>{{post.body}}</p>
+
+<form action="" method="post" novalidate>
+    {% csrf_token %}
+    {{form}}
+    <input  type="submit"   value="add comment">
+</form>
+
+<p>{{comments.count}}</p>
+{% for comment in comments %}
+<p>{{comment.body}} | {{comment.user}} | {{comment.created}}</p>
+{% endfor %}
 <a href="{%url 'account:user_profile' post.user.id %}">{{post.user.username}}</a>
 <p>{{post.user.email}}</p>
 {% endblock %}
