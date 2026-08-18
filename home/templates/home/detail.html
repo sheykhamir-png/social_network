@@ -20,13 +20,13 @@
 <hr>
   <h4>{{comment.body}} | {{comment.user}} | {{comment.created}}</h4>
       {% if request.user.is_authenticated %}
-        <form action="{% url 'home:add_reply' post.id comment.id %}" method="post" >
+        <form action="{%url 'home:reply' post.id comment.id %} " method="post" novalidate>
          {% csrf_token %}
          {{reply_form.as_p}}
          <input type="submit" value="reply">
         </form>
       {% endif %}
-    <p> reply to comments:</p>
+    <p> reply:</p>
    {% with replies=comment.rcomments.all %}
          {% for reply in replies %}
            <p>{{reply.user}} | {{reply.body}}</p>

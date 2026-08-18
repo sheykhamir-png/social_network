@@ -30,8 +30,10 @@ class PostDetail(View):
         return render(request,'home/detail.html',{'post':post,'comments':comments,'form':form,'reply_form':self.form_class_reply})
     @method_decorator(login_required)
     def post(self,request,post_id,post_slug):
+        post = self.post_instance
+        comments = post.pcomments.filter(is_reply=False)
         form=self.form_class(request.POST)
-        if form.is_valid:
+        if form.is_valid():
             new_comment=form.save(commit=False)
             cd=form.cleaned_data
             new_comment.user=request.user
@@ -40,6 +42,8 @@ class PostDetail(View):
             new_comment.save()
             messages.success(request,'comment sent successfully','success')
             return redirect('home:post', self.post_instance.id, self.post_instance.slug)
+        return render(request, 'home/detail.html',
+                        {'post': post, 'comments': comments, 'form': form, 'reply_form': self.form_class_reply})
 
 
 
@@ -100,28 +104,25 @@ class PostCreate(LoginRequiredMixin,View):
             messages.success(request,'add post successfully','success')
             return redirect("home:post" ,new_post.id ,new_post.slug)
 
+
+
 class CommentReply(LoginRequiredMixin,View):
-    form_class=CommentForm
-    def setup(self, request, *args, **kwargs):
-        self.post_instance=Post.objects.get(id=kwargs['post_id'])
-        self.comment_instance=Comment.objects.get(id=kwargs['comment_id'])
-        return super().setup(request,*args,**kwargs)
-    def get(self,request,post_id,comment_id):
-        post=self.post_instance
-        form=self.form_class
-        return render(request,'home/detail',{'form':form})
+    form_class=CommentReplyForm
     def post(self,request,post_id,comment_id):
-        post = self.post_instance
         form=self.form_class(request.POST)
+        post=Post.objects.get(id=post_id)
+        comment=Comment.objects.get(id=comment_id)
+        comments=post.pcomments.filter(is_reply=False)
         if form.is_valid():
             reply=form.save(commit=False)
+            reply.post=post
             reply.user=request.user
+            reply.reply=comment
             reply.is_reply=True
-            reply.reply=self.comment_instance
-            reply.post=self.post_instance
             reply.save()
-            return redirect('home:reply', self.post_instance,self.comment_instance)
-
-
+            messages.success(request,'your reply submitted successfully','success')
+            return redirect( 'home:post', post.id, post.slug)
+        return render(request, 'home/detail.html',
+                      {'post': post, 'comments': comments, 'form': form, 'reply_form': self.form_class})
 
 
