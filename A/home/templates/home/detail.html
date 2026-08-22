@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if request.user.id == post.user.id %}
+<a href="{%url 'home:delete' post.id %}" > Delete</a>
+<a href="{%url 'home:update' post.id %}" > Update</a>
+{% endif %}
+<p>comments count: {{comments.count}}</p>
+<h2>{{post.body}} | {{post.user.email}} <a href="{%url 'account:user_profile' post.user.id %}">{{post.user.username}}</a></h2>
+{% if request.user.is_authenticated %}
+<form action="" method="post" novalidate>
+    {% csrf_token %}
+    {{form}}
+    <input  type="submit"   value="add comment">
+</form>
+{% else %}
+<p>you must log in to send comment on post</p>
+{% endif %}
+
+{% for comment in comments %}
+<hr>
+  <h4>{{comment.body}} | {{comment.user}} | {{comment.created}}</h4>
+      {% if request.user.is_authenticated %}
+        <form action="{%url 'home:reply' post.id comment.id %} " method="post" novalidate>
+         {% csrf_token %}
+         {{reply_form.as_p}}
+         <input type="submit" value="reply">
+        </form>
+      {% endif %}
+    <p> reply:</p>
+   {% with replies=comment.rcomments.all %}
+         {% for reply in replies %}
+           <p>{{reply.user}} | {{reply.body}}</p>
+         {% endfor %}
+   {% endwith %}
+{% endfor %}
+<hr>
+
+{% endblock %}

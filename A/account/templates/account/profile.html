@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block content %}
+{% if request.user.id != user.id and not is_following %}
+<a href="{%url 'account:user_follow' user.id %}">follow</a><br><br>
+{% endif %}
+{% if request.user.id != user.id and is_following %}
+<a href="{%url 'account:user_unfollow' user.id %}">unfollow</a><br><br>
+{% endif %}
+<p>{{user.username}}</p>
+{% if request.user.id == user.id %}
+<a href="{%url 'home:create' %}">create post</a><br><br>
+{% endif %}
+{%for post in posts %}
+
+<a href="{{ post.get_absolute_url }}" > {{post.body|truncatewords:5}}</a><br>
+
+{%endfor%}
+ {% endblock %}
